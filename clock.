@@ -1,0 +1,94 @@
+from tkinter import *
+import datetime
+import time
+from threading import Thread
+from playsound import playsound
+
+root = Tk()
+root.title("Clock, Stopwatch & Alarm")
+root.geometry("500x400")
+
+# --------- Digital Clock ---------
+def update_digital_clock():
+    current_time = datetime.datetime.now().strftime("%H:%M:%S")
+    digital_clock_label.config(text=current_time)
+    digital_clock_label.after(1000, update_digital_clock)
+
+digital_clock_label = Label(root, font=("Helvetica", 40), fg="blue")
+digital_clock_label.pack(pady=10)
+update_digital_clock()
+
+# --------- Stopwatch ---------
+stopwatch_running = False
+stopwatch_counter = 0
+
+def stopwatch_update():
+    global stopwatch_counter
+    if stopwatch_running:
+        stopwatch_counter += 1
+        mins, secs = divmod(stopwatch_counter, 60)
+        time_str = f"{mins:02d}:{secs:02d}"
+        stopwatch_label.config(text=time_str)
+        stopwatch_label.after(1000, stopwatch_update)
+
+def start_stopwatch():
+    global stopwatch_running
+    stopwatch_running = True
+    stopwatch_update()
+
+def stop_stopwatch():
+    global stopwatch_running
+    stopwatch_running = False
+
+def reset_stopwatch():
+    global stopwatch_running, stopwatch_counter
+    stopwatch_running = False
+    stopwatch_counter = 0
+    stopwatch_label.config(text="00:00")
+
+stopwatch_label = Label(root, text="00:00", font=("Helvetica", 30), fg="green")
+stopwatch_label.pack(pady=10)
+
+frame_sw_buttons = Frame(root)
+frame_sw_buttons.pack()
+
+Button(frame_sw_buttons, text="Start", command=start_stopwatch, width=10).pack(side=LEFT, padx=5)
+Button(frame_sw_buttons, text="Stop", command=stop_stopwatch, width=10).pack(side=LEFT, padx=5)
+Button(frame_sw_buttons, text="Reset", command=reset_stopwatch, width=10).pack(side=LEFT, padx=5)
+
+# --------- Alarm Clock ---------
+def alarm_thread():
+    while True:
+        set_alarm = f"{hour.get()}:{minute.get()}:{second.get()}"
+        time.sleep(1)
+        current_time = datetime.datetime.now().strftime("%H:%M:%S")
+        if current_time == set_alarm:
+            playsound('/Users/ajazulwani/Desktop/Test python projects💻/Sound.mp3')
+            break
+
+def set_alarm():
+    t = Thread(target=alarm_thread)
+    t.start()
+
+Label(root, text="Set Alarm Time (24-hr H:M:S)", font=("Helvetica", 14)).pack(pady=10)
+frame_alarm = Frame(root)
+frame_alarm.pack()
+
+hour = StringVar(root)
+hours = [f"{i:02d}" for i in range(24)]
+hour.set(hours[0])
+OptionMenu(frame_alarm, hour, *hours).pack(side=LEFT)
+
+minute = StringVar(root)
+minutes = [f"{i:02d}" for i in range(60)]
+minute.set(minutes[0])
+OptionMenu(frame_alarm, minute, *minutes).pack(side=LEFT)
+
+second = StringVar(root)
+seconds = [f"{i:02d}" for i in range(60)]
+second.set(seconds[0])
+OptionMenu(frame_alarm, second, *seconds).pack(side=LEFT)
+
+Button(root, text="Set Alarm", command=set_alarm).pack(pady=10)
+
+root.mainloop()
